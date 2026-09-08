@@ -1,0 +1,52 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+
+  <!-- Блок профиля -->
+  <div class="flex items-start gap-6 bg-white rounded-xl shadow p-6 mb-8">
+    {% if author.profile.avatar %}
+      <img src="{{ author.profile.avatar.url }}"
+           alt="{{ author.username }}"
+           class="w-24 h-24 rounded-full object-cover">
+    {% else %}
+      <div class="w-24 h-24 rounded-full bg-indigo-500 flex items-center justify-center text-white text-3xl font-bold">
+        {{ author.username|first|upper }}
+      </div>
+    {% endif %}
+
+    <div class="flex-1">
+      <h1 class="text-2xl font-bold text-gray-800">{{ author.username }}</h1>
+      <p class="text-sm text-gray-500">
+        На платформе с {{ author.date_joined|date:"d.m.Y" }}
+      </p>
+      {% if author.profile.bio %}
+        <p class="mt-3 text-gray-700 leading-relaxed">{{ author.profile.bio }}</p>
+      {% else %}
+        <p class="mt-3 text-gray-400 italic">Автор пока не рассказал о себе.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Лента публикаций -->
+  <h2 class="text-xl font-bold text-gray-800 mb-4">Обзоры автора</h2>
+
+  {% if reviews %}
+    <div class="grid gap-6 md:grid-cols-2">
+      {% for review in reviews %}
+        <a href="{% url 'review_detail' review.id %}"
+           class="block bg-white rounded-xl shadow hover:shadow-lg transition p-5">
+          <h3 class="font-bold text-gray-800 mb-1">{{ review.title }}</h3>
+          <p class="text-sm text-gray-500 mb-2">{{ review.game.title }}</p>
+          <p class="text-gray-600 line-clamp-3">{{ review.text|truncatewords:30 }}</p>
+          <p class="text-xs text-gray-400 mt-3">{{ review.created_at|date:"d.m.Y" }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-gray-500">У этого автора пока нет опубликованных обзоров.</p>
+  {% endif %}
+
+</div>
+{% endblock %}
